@@ -5,10 +5,12 @@ on:
     branches: [ main, "feature/klewi-cli-agent" ]
     paths:
       - "src/Klewi.Cli/**"
+      - "installer/**"
       - ".github/workflows/klewi-cli.yml"
   pull_request:
     paths:
       - "src/Klewi.Cli/**"
+      - "installer/**"
       - ".github/workflows/klewi-cli.yml"
   workflow_dispatch:
 
@@ -35,5 +37,21 @@ jobs:
         with:
           name: Klewi-Windows-x64
           path: publish/Klewi.Cli.exe
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Install Inno Setup
+        shell: pwsh
+        run: choco install innosetup --yes --no-progress
+
+      - name: Build Windows installer
+        shell: pwsh
+        run: '& "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "installer\Klewi.iss"'
+
+      - name: Upload Klewi installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: Klewi-Installer-Windows-x64
+          path: installer-output/Klewi-Setup-Windows-x64.exe
           if-no-files-found: error
           retention-days: 30
