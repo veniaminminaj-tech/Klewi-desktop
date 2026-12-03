@@ -27,15 +27,13 @@ jobs:
         with:
           dotnet-version: 10.0.x
 
-      - name: Build
-        run: dotnet build src/Klewi.Cli/Klewi.Cli.csproj --configuration Release
+      - name: Build self-contained Windows executable
+        run: dotnet publish src/Klewi.Cli/Klewi.Cli.csproj --configuration Release --runtime win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=None -p:DebugSymbols=false --output publish
 
-      - name: Pack global CLI tool
-        run: dotnet pack src/Klewi.Cli/Klewi.Cli.csproj --configuration Release --output artifacts
-
-      - name: Upload CLI package
+      - name: Upload portable Klewi executable
         uses: actions/upload-artifact@v4
         with:
-          name: klewi-cli-nupkg
-          path: artifacts/*.nupkg
+          name: Klewi-Windows-x64
+          path: publish/Klewi.Cli.exe
           if-no-files-found: error
+          retention-days: 30
