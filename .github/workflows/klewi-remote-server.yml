@@ -18,5 +18,14 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: "10.0.x"
-      - name: Build Windows console host
-        run: dotnet build remote-server/KlewiRemote.Server.csproj --configuration Release
+      - name: Build and publish self-contained Windows x64 executable
+        run: dotnet publish remote-server/KlewiRemote.Server.csproj --configuration Release --runtime win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o remote-server/publish
+      - name: Upload Windows package
+        uses: actions/upload-artifact@v4
+        with:
+          name: klewi-remote-windows-x64
+          path: |
+            remote-server/publish/KlewiRemote.Server.exe
+            remote-server/install.cmd
+            remote-server/klewi-remote.cmd
+          if-no-files-found: error
