@@ -9,6 +9,9 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
@@ -122,6 +125,22 @@ private fun KlewiRemoteApp() {
                                 color = Color(0xFF9EACC2))
                         }
                     }
+                }
+                Text("POINTER CONTROL", color = blue, style = MaterialTheme.typography.labelLarge)
+                Card(Modifier.fillMaxWidth().height(112.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFF172943))) {
+                    Box(Modifier.fillMaxSize().pointerInput(connected) {
+                        detectDragGestures { change, drag ->
+                            change.consume()
+                            if (connected) remote.sendPointer("move", drag.x.toInt(), drag.y.toInt())
+                        }
+                    }, contentAlignment = Alignment.Center) {
+                        Text("Touch and drag here to move the PC pointer", color = Color.White)
+                    }
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    OutlinedButton(enabled = connected, onClick = { remote.sendPointer("left_click") }, modifier = Modifier.weight(1f)) { Text("Left click") }
+                    OutlinedButton(enabled = connected, onClick = { remote.sendPointer("right_click") }, modifier = Modifier.weight(1f)) { Text("Right click") }
+                    OutlinedButton(enabled = connected, onClick = { remote.sendPointer("scroll", dy = 1) }, modifier = Modifier.weight(1f)) { Text("Scroll") }
                 }
                 OutlinedButton(onClick = {
                     if (streaming) remote.send("screen_stop")
