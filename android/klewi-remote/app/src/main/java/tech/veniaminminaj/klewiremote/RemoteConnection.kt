@@ -96,6 +96,11 @@ class RemoteConnection(
         if (!paired) return false
         return socket?.send(JSONObject().put("type", type).toString()) ?: false
     }
+    fun sendPointer(action: String, dx: Int = 0, dy: Int = 0): Boolean {
+        if (!paired) return false
+        return socket?.send(JSONObject().put("type", "pointer").put("action", action)
+            .put("dx", dx.coerceIn(-180, 180)).put("dy", dy.coerceIn(-180, 180)).toString()) ?: false
+    }
     fun disconnect() {
         paired = false
         socket?.close(1000, "User disconnected")
