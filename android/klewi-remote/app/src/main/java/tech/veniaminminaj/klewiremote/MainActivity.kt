@@ -35,6 +35,7 @@ class MainActivity : ComponentActivity() {
 private fun KlewiRemoteApp() {
     var server by remember { mutableStateOf("") }
     var pin by remember { mutableStateOf("") }
+    var fingerprint by remember { mutableStateOf("") }
     var status by remember { mutableStateOf("Not connected") }
     var connected by remember { mutableStateOf(false) }
     val remote = remember {
@@ -68,16 +69,18 @@ private fun KlewiRemoteApp() {
                             label = { Text("One-time pairing PIN") }, singleLine = true,
                             visualTransformation = PasswordVisualTransformation(),
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword))
+                        OutlinedTextField(fingerprint, { fingerprint = it }, Modifier.fillMaxWidth(),
+                            label = { Text("PC TLS SHA-256 fingerprint") }, singleLine = true)
                         Button(onClick = {
                             connected = false
-                            remote.connect(server, pin, android.os.Build.MODEL ?: "Android device")
+                            remote.connect(server, pin, fingerprint, android.os.Build.MODEL ?: "Android device")
                         }, modifier = Modifier.fillMaxWidth()) {
                             Icon(Icons.Default.Link, null)
                             Spacer(Modifier.width(8.dp))
                             Text("Pair device")
                         }
                         Text(status, color = if (connected) Color(0xFF69D99A) else Color(0xFFFFC36B))
-                        Text("Approve this phone on the PC. Never share your pairing PIN.",
+                        Text("Copy the SHA-256 fingerprint from the PC exactly. Approve this phone on the PC; never share the PIN.",
                             color = Color(0xFF9EACC2), style = MaterialTheme.typography.bodySmall)
                     }
                 }
