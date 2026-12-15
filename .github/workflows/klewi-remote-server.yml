@@ -1,0 +1,31 @@
+name: Klewi Remote Windows CMD Server
+on:
+  push:
+    branches: [feature/klewi-remote-android]
+    paths:
+      - "remote-server/**"
+      - ".github/workflows/klewi-remote-server.yml"
+  pull_request:
+    paths:
+      - "remote-server/**"
+      - ".github/workflows/klewi-remote-server.yml"
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+      - name: Build and publish self-contained Windows x64 executable
+        run: dotnet publish remote-server/KlewiRemote.Server.csproj --configuration Release --runtime win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o remote-server/publish
+      - name: Upload Windows package
+        uses: actions/upload-artifact@v4
+        with:
+          name: klewi-remote-windows-x64
+          path: |
+            remote-server/publish/KlewiRemote.Server.exe
+            remote-server/install.cmd
+            remote-server/klewi-remote.cmd
+          if-no-files-found: error
