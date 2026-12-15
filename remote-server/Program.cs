@@ -242,7 +242,7 @@ app.Map("/remote", async context =>
                         case "move": SendMouse(MouseMove, dx, dy); break;
                         case "left_click": SendMouse(LeftDown); SendMouse(LeftUp); break;
                         case "right_click": SendMouse(RightDown); SendMouse(RightUp); break;
-                        case "scroll": SendMouse(Wheel, mouseData = (uint)(Math.Clamp(dy, -3, 3) * 120)); break;
+                        case "scroll": SendMouse(Wheel, mouseData: unchecked((uint)(Math.Clamp(dy, -3, 3) * 120))); break;
                         default: await SendJsonAsync(socket, new { type = "input_rejected" }, context.RequestAborted); continue;
                     }
                     await SendJsonAsync(socket, new { type = "input_ok" }, context.RequestAborted);
