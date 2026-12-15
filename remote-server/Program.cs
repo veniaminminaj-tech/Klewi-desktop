@@ -8,12 +8,46 @@ using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using System.Text;
 using System.Text.Json;
+using System.Runtime.InteropServices;
 using System.Windows.Forms;
 using System.Net.WebSockets;
 
 const int port = 47821;
 const int maxFrameWidth = 1280;
 const long jpegQuality = 48;
+
+const uint InputMouse = 0;
+const uint MouseMove = 0x0001;
+const uint LeftDown = 0x0002;
+const uint LeftUp = 0x0004;
+const uint RightDown = 0x0008;
+const uint RightUp = 0x0010;
+const uint Wheel = 0x0800;
+
+[StructLayout(LayoutKind.Sequential)]
+struct NativeInput { public uint type; public InputUnion data; }
+[StructLayout(LayoutKind.Explicit)]
+struct InputUnion { [FieldOffset(0)] public MouseInput mouse; }
+[StructLayout(LayoutKind.Sequential)]
+struct MouseInput
+{
+    public int dx, dy;
+    public uint mouseData, flags, time;
+    public UIntPtr extraInfo;
+}
+[DllImport("user32.dll", SetLastError = true)]
+static extern uint SendInput(uint count, NativeInput[] inputs, int size);
+
+void SendMouse(uint flags, int dx = 0, int dy = 0, uint mouseData = 0)
+{
+    var input = new NativeInput
+    {
+        type = InputMouse,
+        data = new InputUnion { mouse = new MouseInput { dx = dx, dy = dy, mouseData = mouseData, flags = flags, time = 0, extraInfo = UIntPtr.Zero } }
+    };
+    if (SendInput(1, new[] { input }, Marshal.SizeOf<NativeInput>()) != 1)
+        throw new InvalidOperationException("Windows rejected the pointer input.");
+}
 var pin = RandomNumberGenerator.GetInt32(0, 1_000_000).ToString("D6");
 var dataDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "KlewiRemote");
 Directory.CreateDirectory(dataDir);
@@ -196,9 +230,31 @@ app.Map("/remote", async context =>
                 streamCancellation = null;
                 await SendJsonAsync(socket, new { type = "screen_stopped" }, context.RequestAborted);
             }
+            else if (type == "pointer")
+            {
+                var action = root.TryGetProperty("action", out var actionValue) ? actionValue.GetString() : "";
+                var dx = root.TryGetProperty("dx", out var dxValue) && dxValue.TryGetInt32(out var parsedDx) ? Math.Clamp(parsedDx, -180, 180) : 0;
+                var dy = root.TryGetProperty("dy", out var dyValue) && dyValue.TryGetInt32(out var parsedDy) ? Math.Clamp(parsedDy, -180, 180) : 0;
+                try
+                {
+                    switch (action)
+                    {
+                        case "move": SendMouse(MouseMove, dx, dy); break;
+                        case "left_click": SendMouse(LeftDown); SendMouse(LeftUp); break;
+                        case "right_click": SendMouse(RightDown); SendMouse(RightUp); break;
+                        case "scroll": SendMouse(Wheel, mouseData = (uint)(Math.Clamp(dy, -3, 3) * 120)); break;
+                        default: await SendJsonAsync(socket, new { type = "input_rejected" }, context.RequestAborted); continue;
+                    }
+                    await SendJsonAsync(socket, new { type = "input_ok" }, context.RequestAborted);
+                }
+                catch (Exception ex)
+                {
+                    await SendJsonAsync(socket, new { type = "input_error", message = ex.Message }, context.RequestAborted);
+                }
+            }
             else if (type == "input_mode_request")
             {
-                await SendJsonAsync(socket, new { type = "feature_unavailable", feature = "input_mode_request" }, context.RequestAborted);
+                await SendJsonAsync(socket, new { type = "input_ready", controls = new[] { "relative_pointer", "left_click", "right_click", "scroll" } }, context.RequestAborted);
             }
         }
     }
