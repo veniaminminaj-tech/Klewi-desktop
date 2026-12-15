@@ -1,38 +1,24 @@
-# Klewi Remote for Android
+# Klewi Remote
 
-Native Android companion for the Klewi Desktop Windows agent.
+A consent-based Windows screen-sharing host with an Android viewer.
 
-## Prototype status: 0.1.0
+## Windows host
+1. Download the `klewi-remote-windows-x64` artifact from the GitHub Actions run.
+2. Extract all files to one folder.
+3. Run `install.cmd`.
+4. Open a new CMD window and run `klewi-remote`.
+5. Keep the host CMD window open. Copy the displayed LAN address, one-time PIN, and SHA-256 TLS fingerprint into Android.
+6. Approve the pairing request in the CMD window.
+7. In Android, tap **View screen** to begin sharing. Tap **Stop** to stop it.
 
-Implemented:
-- Kotlin and Jetpack Compose application shell
-- Dark blue Klewi interface
-- Secure WebSocket transport; only wss:// endpoints are accepted
-- One-time PIN pairing request
-- PC-side approval expectation
-- Screen and input-mode request messages after pairing
-- User-controlled disconnect
+The published executable is self-contained and does not require the .NET SDK on the Windows PC.
 
-Not implemented yet:
-- Windows agent WebSocket server and pairing approval UI
-- Screen streaming and rendering
-- Pointer and keyboard event transport
-- File transfer
-- Gemini-powered remote assistant
-- Persistent device identity and token rotation
-
-## Build
-
-Requires JDK 17 and Android SDK 36.
-
-Run gradle assembleDebug from this directory. The debug APK is written to app/build/outputs/apk/debug/app-debug.apk.
-
-## Pairing protocol v1
-
-The client connects to a trusted TLS WebSocket endpoint and sends a JSON message with type=pair_request, protocol=1, a one-time PIN, and the device name.
-
-The desktop agent must validate the PIN, require local approval, rate-limit failed attempts, and respond with type=paired or type=pair_rejected.
-
-After pairing, the client can send screen_request and input_mode_request. The agent must enforce an explicit action allow-list and must never expose an unrestricted shell or execute arbitrary commands from the network.
-
-Do not disable TLS certificate validation. Use a trusted certificate for the wss:// endpoint.
+## Security and limitations
+- A new six-digit PIN is generated per host launch.
+- Android verifies the exact SHA-256 fingerprint of the host TLS certificate.
+- The PC user must approve pairing in the visible CMD window.
+- Screen capture is off until explicitly started from Android.
+- Closing the host process ends the session.
+- Only the primary Windows display is captured, scaled to at most 1280 pixels wide, as JPEG frames.
+- Remote mouse/keyboard control, file transfer, and remote shell are not implemented.
+- Use only with devices and computers you own or are explicitly authorized to access.
