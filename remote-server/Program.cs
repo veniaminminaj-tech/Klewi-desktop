@@ -14,7 +14,10 @@ Directory.CreateDirectory(Path.GetDirectoryName(certPath)!);
 X509Certificate2 certificate;
 if (File.Exists(certPath))
 {
-    certificate = new X509Certificate2(certPath, Environment.GetEnvironmentVariable("KLEWI_REMOTE_CERT_PASSWORD") ?? "");
+    var passwordPath = Path.ChangeExtension(certPath, ".password");
+    var password = Environment.GetEnvironmentVariable("KLEWI_REMOTE_CERT_PASSWORD")
+        ?? (File.Exists(passwordPath) ? File.ReadAllText(passwordPath).Trim() : "");
+    certificate = new X509Certificate2(certPath, password);
 }
 else
 {
