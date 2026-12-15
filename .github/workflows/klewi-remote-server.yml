@@ -1,0 +1,22 @@
+name: Klewi Remote Windows CMD Server
+on:
+  push:
+    branches: [feature/klewi-remote-android]
+    paths:
+      - "remote-server/**"
+      - ".github/workflows/klewi-remote-server.yml"
+  pull_request:
+    paths:
+      - "remote-server/**"
+      - ".github/workflows/klewi-remote-server.yml"
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+      - name: Build Windows console host
+        run: dotnet build remote-server/KlewiRemote.Server.csproj --configuration Release
