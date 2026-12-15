@@ -1,18 +1,23 @@
-# Klewi Remote — standalone CMD server
+# Klewi Remote — Windows CMD host
 
-This is a separate Windows console program, not a Klewi Desktop module.
+This is a consent-based, temporary remote-session host prototype.
 
-## Install and run
+## Install
+1. Download and extract the GitHub Actions artifact named `klewi-remote-windows-x64`.
+2. Keep `KlewiRemote.Server.exe`, `install.cmd`, and `klewi-remote.cmd` together.
+3. Run `install.cmd`.
+4. Open a new CMD window and run `klewi-remote`.
 
-1. Install the .NET 10 SDK.
-2. Run `install.cmd`.
-3. Add `%LOCALAPPDATA%\KlewiRemote\bin` to your user PATH.
-4. Open CMD and run `klewi-remote`.
+The published Windows x64 executable is self-contained; the .NET SDK is not required on the target PC.
 
-The console creates a fresh six-digit PIN each run, prints the PC's LAN addresses and TLS certificate SHA-256 fingerprint, then stays open for the session. A phone must submit the PIN and the PC user must approve the pairing in the console. Closing the console ends the host.
+## Session
+- A fresh six-digit PIN is generated every time the host starts.
+- The host prints LAN addresses and the SHA-256 fingerprint of its TLS certificate.
+- The Android client must be configured with the exact certificate fingerprint.
+- Every pairing request requires explicit approval in the host CMD window.
+- The session ends when the host process exits or its CMD window is closed.
 
-## Current prototype limitations
+## Current limitations
+The current protocol supports secure PIN-based pairing only. Screen streaming, mouse/keyboard forwarding, file transfer, and remote shell access are not implemented. The Android app is a client scaffold, not a finished remote-desktop application.
 
-The Android client and this host use the initial WebSocket pairing protocol. This prototype does **not** yet provide live screen capture, mouse/keyboard control, file transfer, or a remote command shell. Those require additional implementation and security review. Do not expose the port to the public internet. Use only on a trusted private network for protocol testing.
-
-The host uses a locally generated self-signed TLS certificate. The Android client must implement certificate fingerprint verification before connecting; do not disable TLS validation or accept arbitrary certificates.
+Only connect devices and computers you own or are explicitly authorized to access. Never share the PIN or certificate fingerprint publicly.
