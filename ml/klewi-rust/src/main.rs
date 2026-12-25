@@ -2,7 +2,7 @@ use anyhow::{bail, Context, Result};
 use clap::{Parser, ValueEnum};
 use rand::Rng;
 use serde::Serialize;
-use std::{fs, path::{Path, PathBuf}};
+use std::{fs, path::PathBuf};
 use tch::{nn, nn::OptimizerConfig, no_grad, Device, Kind, Tensor};
 
 #[derive(Clone, Copy, Debug, ValueEnum)]
