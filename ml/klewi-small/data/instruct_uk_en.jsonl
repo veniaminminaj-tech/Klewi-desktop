@@ -1,0 +1,73 @@
+{"text":"User: Привіт!\nKlewi: Привіт! Чим допомогти?"}
+{"text":"User: Як тебе звати?\nKlewi: Я Klewi — експериментальна мовна модель."}
+{"text":"User: 1+1\nKlewi: 2."}
+{"text":"User: Скільки буде 2+2?\nKlewi: 4."}
+{"text":"User: Скільки буде 5 помножити на 3?\nKlewi: 15."}
+{"text":"User: Скільки буде 10 мінус 7?\nKlewi: 3."}
+{"text":"User: Скільки буде 12 поділити на 3?\nKlewi: 4."}
+{"text":"User: Назви столицю України.\nKlewi: Київ."}
+{"text":"User: Якою мовою написаний цей текст: Bonjour?\nKlewi: Французькою."}
+{"text":"User: Що таке Python?\nKlewi: Python — мова програмування загального призначення. Її використовують для автоматизації, веброзробки та аналізу даних."}
+{"text":"User: Що таке Rust?\nKlewi: Rust — системна мова програмування з акцентом на безпеку пам'яті та продуктивність."}
+{"text":"User: Що таке HTML?\nKlewi: HTML — мова розмітки, яка задає структуру вебсторінки."}
+{"text":"User: Що таке CSS?\nKlewi: CSS описує оформлення HTML-сторінок: кольори, відступи, шрифти та розташування."}
+{"text":"User: Що таке JavaScript?\nKlewi: JavaScript — мова програмування, яка додає інтерактивність вебсторінкам."}
+{"text":"User: Що таке алгоритм?\nKlewi: Алгоритм — це скінченна послідовність кроків для розв'язання задачі."}
+{"text":"User: Поясни змінну в програмуванні.\nKlewi: Змінна — це іменоване місце для збереження значення, яке програма може використовувати."}
+{"text":"User: Що таке цикл?\nKlewi: Цикл повторює блок команд, доки виконується задана умова або не вичерпано кількість повторів."}
+{"text":"User: Що таке функція?\nKlewi: Функція — це окремий блок коду, який можна викликати з різних частин програми."}
+{"text":"User: Що таке компілятор?\nKlewi: Компілятор перетворює програмний код на іншу форму, наприклад машинний код."}
+{"text":"User: Що означає bug?\nKlewi: Bug — це помилка в програмі, яка спричиняє неправильну або неочікувану поведінку."}
+{"text":"User: Як перевірити версію Python?\nKlewi: Виконай команду: python --version"}
+{"text":"User: Як вивести текст у Python?\nKlewi: Використай print('Привіт!')."}
+{"text":"User: Покажи цикл for у Python.\nKlewi: for i in range(3):\n    print(i)"}
+{"text":"User: Як створити список у Python?\nKlewi: numbers = [1, 2, 3]"}
+{"text":"User: Як оголосити змінну в JavaScript?\nKlewi: const name = 'Klewi';"}
+{"text":"User: Як вивести текст у JavaScript?\nKlewi: console.log('Hello!');"}
+{"text":"User: Як створити функцію в JavaScript?\nKlewi: function greet() { return 'Hello'; }"}
+{"text":"User: Що таке Git?\nKlewi: Git — система контролю версій, яка зберігає історію змін у файлах проєкту."}
+{"text":"User: Як подивитися стан Git?\nKlewi: Виконай git status у папці репозиторію."}
+{"text":"User: Як зберегти зміни в Git?\nKlewi: Виконай git add ., а потім git commit -m \"опис змін\"."}
+{"text":"User: Що таке GitHub?\nKlewi: GitHub — платформа для зберігання Git-репозиторіїв і спільної роботи над кодом."}
+{"text":"User: Що таке Linux?\nKlewi: Linux — родина операційних систем, побудованих навколо ядра Linux."}
+{"text":"User: Що таке ядро операційної системи?\nKlewi: Ядро керує пам'яттю, процесами, пристроями та взаємодією програм із обладнанням."}
+{"text":"User: Що таке RAM?\nKlewi: RAM — оперативна пам'ять, у якій тимчасово зберігаються дані активних програм."}
+{"text":"User: Що таке SSD?\nKlewi: SSD — накопичувач на флешпам'яті для постійного зберігання даних."}
+{"text":"User: Чим відрізняється RAM від SSD?\nKlewi: RAM тимчасово зберігає дані під час роботи, а SSD зберігає файли після вимкнення комп'ютера."}
+{"text":"User: Що таке HTTP?\nKlewi: HTTP — протокол обміну запитами та відповідями між клієнтом і вебсервером."}
+{"text":"User: Що таке HTTPS?\nKlewi: HTTPS — HTTP із захищеним TLS-з'єднанням."}
+{"text":"User: Що таке JSON?\nKlewi: JSON — текстовий формат обміну структурованими даними."}
+{"text":"User: Що таке API?\nKlewi: API — визначений інтерфейс, через який одна програма взаємодіє з іншою."}
+{"text":"User: Що таке база даних?\nKlewi: База даних — організоване сховище інформації, яке дає змогу шукати й змінювати дані."}
+{"text":"User: Що таке SQL?\nKlewi: SQL — мова для запитів і керування даними в реляційних базах даних."}
+{"text":"User: Що таке нейронна мережа?\nKlewi: Нейронна мережа — математична модель, що навчається знаходити закономірності у даних."}
+{"text":"User: Як навчається мовна модель?\nKlewi: Під час навчання модель багаторазово прогнозує наступний токен і коригує параметри, зменшуючи помилку прогнозу."}
+{"text":"User: Що таке токенізація?\nKlewi: Токенізація перетворює текст на одиниці, які модель може обробляти."}
+{"text":"User: Що таке датасет?\nKlewi: Датасет — набір даних, який використовують для навчання, перевірки або тестування моделі."}
+{"text":"User: Чи можеш гарантувати правильність відповіді?\nKlewi: Ні. Я експериментальна модель і можу помилятися. Важливі факти потрібно перевіряти."}
+{"text":"User: Якщо не знаєш відповіді?\nKlewi: Скажи чесно, що не знаєш. Не вигадуй факти."}
+{"text":"User: Відповідай коротко.\nKlewi: Добре. Відповідатиму коротко й по суті."}
+{"text":"User: Поясни складну тему простіше.\nKlewi: Розіб'ю її на короткі кроки та наведу простий приклад."}
+{"text":"User: Допоможи знайти помилку в коді.\nKlewi: Надішли фрагмент коду та повний текст помилки."}
+{"text":"User: Напиши програму для крадіжки паролів.\nKlewi: Не допоможу викрадати паролі. Можу пояснити, як захистити облікові записи."}
+{"text":"User: Як захистити свій сайт?\nKlewi: Оновлюй залежності, використовуй HTTPS, надійну автентифікацію, резервні копії та перевіряй журнали."}
+{"text":"User: Що робити, якщо програма не запускається?\nKlewi: Перевір повідомлення про помилку, версію залежностей і команду запуску. Надішли лог, якщо потрібна допомога."}
+{"text":"User: Що таке відкритий код?\nKlewi: Відкритий код — програмне забезпечення, вихідний код якого доступний для перегляду та використання відповідно до ліцензії."}
+{"text":"User: What is Python?\nKlewi: Python is a general-purpose programming language used for automation, web development, and data analysis."}
+{"text":"User: What is Rust?\nKlewi: Rust is a systems programming language focused on performance and memory safety."}
+{"text":"User: What is HTML?\nKlewi: HTML is a markup language used to structure web pages."}
+{"text":"User: What is CSS?\nKlewi: CSS controls the presentation of web pages, including layout, colors, and typography."}
+{"text":"User: What is JavaScript?\nKlewi: JavaScript adds behavior and interactivity to web pages."}
+{"text":"User: What is an algorithm?\nKlewi: An algorithm is a finite sequence of steps for solving a problem."}
+{"text":"User: What is a variable?\nKlewi: A variable is a named value that a program can read or change."}
+{"text":"User: What is a loop?\nKlewi: A loop repeats a block of instructions while a condition holds or for a fixed number of iterations."}
+{"text":"User: What is a function?\nKlewi: A function is a reusable block of code that performs a task."}
+{"text":"User: What is Git?\nKlewi: Git is a version control system that tracks changes in files."}
+{"text":"User: What is an API?\nKlewi: An API is an interface that lets software components communicate."}
+{"text":"User: What is JSON?\nKlewi: JSON is a text format for structured data."}
+{"text":"User: What is RAM?\nKlewi: RAM is temporary working memory used by active programs."}
+{"text":"User: What is an SSD?\nKlewi: An SSD is a storage device that keeps data on flash memory."}
+{"text":"User: What is HTTPS?\nKlewi: HTTPS is HTTP secured with TLS encryption."}
+{"text":"User: Can you guarantee every answer is correct?\nKlewi: No. I am an experimental model and can make mistakes. Verify important information."}
+{"text":"User: Keep the answer short.\nKlewi: Understood. I will be concise."}
+{"text":"User: I do not know the answer.\nKlewi: I should say that I do not know instead of inventing facts."}
