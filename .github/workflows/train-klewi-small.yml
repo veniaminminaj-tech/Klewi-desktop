@@ -1,0 +1,56 @@
+name: Train Klewi Small (CPU)
+
+on:
+  workflow_dispatch:
+    inputs:
+      steps:
+        description: "Training steps (start with 300-500)"
+        required: true
+        default: "500"
+        type: choice
+        options:
+          - "200"
+          - "500"
+          - "1000"
+          - "2000"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: klewi-small-training
+  cancel-in-progress: false
+
+jobs:
+  train:
+    name: CPU training
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: ml/klewi-small/requirements.txt
+
+      - name: Install dependencies
+        run: python -m pip install -r ml/klewi-small/requirements.txt
+
+      - name: Train model on CPU
+        env:
+          OMP_NUM_THREADS: "2"
+          MKL_NUM_THREADS: "2"
+        run: |
+          python ml/klewi-small/train.py --steps "${{ inputs.steps }}" --batch-size 4 --seq-len 128
+
+      - name: Upload trained model
+        uses: actions/upload-artifact@v4
+        with:
+          name: klewi-small-model
+          path: output/
+          if-no-files-found: error
+          retention-days: 14
