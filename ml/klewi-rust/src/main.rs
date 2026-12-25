@@ -5,7 +5,7 @@ use serde::Serialize;
 use std::{fs, path::{Path, PathBuf}};
 use tch::{nn, nn::OptimizerConfig, no_grad, Device, Kind, Tensor};
 
-#[derive(Clone, Copy, ValueEnum)]
+#[derive(Clone, Copy, Debug, ValueEnum)]
 enum Preset { Small, Medium }
 
 #[derive(Parser)]
@@ -64,14 +64,14 @@ struct Model {
 }
 
 fn weight(p: &nn::Path, name: &str, out: i64, input: i64) -> Tensor {
-    p.var(name, &[out, input], nn::Init::KaimingUniform)
+    p.var(name, &[out, input], nn::init::DEFAULT_KAIMING_UNIFORM)
 }
 fn bias(p: &nn::Path, name: &str, size: i64) -> Tensor {
     p.var(name, &[size], nn::Init::Const(0.0))
 }
 fn norm_params(p: &nn::Path, prefix: &str, size: i64) -> (Tensor, Tensor) {
-    (p.var(&format!("{prefix}.weight"), &[size], nn::Init::Const(1.0)),
-     p.var(&format!("{prefix}.bias"), &[size], nn::Init::Const(0.0)))
+    (p.sub(prefix).var("weight", &[size], nn::Init::Const(1.0)),
+     p.sub(prefix).var("bias", &[size], nn::Init::Const(0.0)))
 }
 
 impl Model {
@@ -88,10 +88,10 @@ impl Model {
                 qkv_b: bias(&p.sub("self_attn"), "in_proj_bias", width * 3),
                 attn_w: weight(&p.sub("self_attn").sub("out_proj"), "weight", width, width),
                 attn_b: bias(&p.sub("self_attn").sub("out_proj"), "bias", width),
-                ff1_w: weight(&p, "linear1.weight", width * 4, width),
-                ff1_b: bias(&p, "linear1.bias", width * 4),
-                ff2_w: weight(&p, "linear2.weight", width, width * 4),
-                ff2_b: bias(&p, "linear2.bias", width),
+                ff1_w: weight(&p.sub("linear1"), "weight", width * 4, width),
+                ff1_b: bias(&p.sub("linear1"), "bias", width * 4),
+                ff2_w: weight(&p.sub("linear2"), "weight", width, width * 4),
+                ff2_b: bias(&p.sub("linear2"), "bias", width),
                 norm1_w, norm1_b, norm2_w, norm2_b,
             });
         }
