@@ -1,75 +1,50 @@
-# Klewi Small
+# Klewi Small and Medium
 
-A tiny byte-level Transformer language-model experiment trained from scratch on CPU.
+Byte-level causal Transformer language-model experiments trained from scratch on CPU.
 
-## What this is
+## Model sizes
 
-- Small causal Transformer (about 1M parameters, not a Gemma replacement).
-- UTF-8 byte tokenizer (256 token IDs; no tokenizer training step).
-- PyTorch CPU training.
-- Weights saved as `.safetensors`.
-- GitHub Actions workflow uploads trained weights as a build artifact.
+| Preset | Approx. parameters | Width | Layers | Attention heads | Context |
+|---|---:|---:|---:|---:|---:|
+| Small | 1.0M | 128 | 4 | 4 | 128 bytes |
+| Medium | 6.45M | 256 | 8 | 8 | 256 bytes |
 
-The starter data is a pipeline smoke test, not enough to produce a capable chatbot. Add a large, licensed, high-quality corpus before expecting useful language generation. Do not add private conversations or personal data without permission.
+Both presets use a 256-ID UTF-8 byte vocabulary and PyTorch CPU training. These are research prototypes, not replacements for capable pretrained assistants.
 
-## Anti-Slop training data
+## Training data
 
-`data/anti_slop.md` contains the user's Imscrazydew Anti-Slop skill, copied from [the original repository](https://github.com/veniaminminaj-tech/Imacrazydews-antiaislop-min-tokens) under its MIT license. It is included in the default training dataset.
+The default dataset combines `data/train.jsonl` and `data/anti_slop.md`. The Anti-Slop rules are training text, not a runtime system prompt. The small starter corpus is not enough to teach either model reliable instruction following. Add a large, diverse, licensed dataset and evaluate outputs before relying on the model. Do not add private conversations or personal data without permission.
 
-The skill's principles cover correctness, minimal complete changes, inspecting existing code, planning non-trivial work, risk assessment, security, exact steps, concise communication, and honest testing reports. This is training text, not a runtime system prompt. The tiny byte-level model may not reliably learn or follow these principles; meaningful instruction following requires a larger model, more examples, and evaluation.
-
-## Run locally on Windows
+## Train Small locally
 
 ```powershell
-py -m venv .venv
-.venv\\Scripts\\Activate.ps1
 py -m pip install -r ml/klewi-small/requirements.txt
-py ml/klewi-small/internet.py search "Rust ownership"
-py ml/klewi-small/internet.py collect "Rust programming basics" --max-pages 3
-py ml/klewi-small/train.py --steps 500
-py ml/klewi-small/generate.py --prompt "Привіт, Klewi:"
-py ml/klewi-small/generate.py --prompt "Поясни ownership у Rust" --web
+py ml/klewi-small/train.py --preset small --steps 500
+py ml/klewi-small/generate.py --model-dir output --prompt "Привіт, Klewi:"
 ```
 
-By default, training reads both `data/train.jsonl` and `data/anti_slop.md`:
+## Train Medium locally
 
 ```powershell
-py ml/klewi-small/train.py --steps 500
+py ml/klewi-small/train.py --preset medium --steps 500 --batch-size 2
+py ml/klewi-small/generate.py --model-dir output-medium --prompt "Привіт, Klewi:"
 ```
 
-You can pass one or more custom datasets. JSONL files must contain a `text` field; other files are read as plain text or Markdown:
+Medium uses about 6.45 million parameters and a 256-byte context. It requires more CPU time and memory than Small. Start with 200-500 steps to verify the pipeline; more steps do not compensate for weak or repetitive data.
 
-```powershell
-py ml/klewi-small/train.py --data ml/klewi-small/data/train.jsonl ml/klewi-small/data/anti_slop.md ml/klewi-small/data/web.jsonl --steps 500
-```
+You can override dimensions with `--width`, `--layers`, `--heads`, and `--seq-len`. Custom datasets can be supplied with `--data`; JSONL files need a `text` field and other files are read as text/Markdown.
 
-## Internet access (no API key)
+## GitHub Actions
 
-`internet.py` adds two tools:
+- **Train Klewi Small (CPU)** keeps the original Small workflow.
+- **Train Klewi Medium (CPU)** trains the Medium preset and uploads `klewi-medium-model` as an artifact.
 
-- `search "your question"` searches the public web using DuckDuckGo and prints page titles, links, and snippets.
-- `collect "topic" --max-pages 3` fetches a few public HTTPS pages and appends their text to `ml/klewi-small/data/web.jsonl`.
+Open **Actions**, select the workflow, choose a step count, and run it. Download the artifact from the completed run. Artifacts are temporary and expire after 14 days; weights are not committed to the repository.
 
-`generate.py --web` performs a search for the prompt and adds a short extract from the first result to the model's context. This is experimental: the model has only a 128-byte context window and about 1M parameters, so it will not reliably understand sources or produce grounded answers. Always open and verify the displayed source links yourself.
+## Internet retrieval
 
-The collector checks public IP addresses, respects each site's `robots.txt`, accepts HTML only, limits page size, and avoids following redirects. Review collected pages and their sources before training. Only collect material you are allowed to use; do not collect private/personal data or copyrighted books/articles wholesale.
-
-Web tools are retrieval utilities, not a magical change to model weights. Training on collected text changes weights only after you run the trainer. More steps do not replace high-quality, diverse data.
-
-## Train on GitHub Actions
-
-Open **Actions → Train Klewi Small (CPU) → Run workflow**. Choose the number of steps. The workflow uses the default datasets, including Anti-Slop, and uploads `klewi-small-model` as an artifact. Download it from the completed workflow run.
-
-GitHub Actions is not a permanent training server. It has runtime and usage limits; artifacts expire according to repository settings. This workflow does not commit model weights into the source repository.
-
-## Dataset format
-
-One JSON object per line:
-
-```json
-{"text":"Your licensed training text here."}
-```
+`internet.py` provides keyless public-web search and a limited page collector. `generate.py --web` adds a short search extract to the prompt. This is experimental retrieval, not model knowledge or reliable source-grounded answering. Review sources yourself and only collect content you are allowed to use.
 
 ## Limitations
 
-This is a next-byte prediction prototype, not an instruction-tuned assistant. Its behavior depends heavily on dataset size, quality, model capacity, and evaluation. Training on a policy document alone does not make a small model consistently obey it.
+These models predict the next byte; they are not instruction-tuned assistants. Their quality depends on corpus size, diversity, training, and evaluation. A larger parameter count alone does not guarantee better answers.
