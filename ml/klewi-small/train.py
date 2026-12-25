@@ -9,22 +9,41 @@ from safetensors.torch import save_file
 
 from model import KlewiSmall
 
-def load_text(path):
+
+def load_text(paths):
     texts = []
-    for line in Path(path).read_text(encoding="utf-8").splitlines():
-        if not line.strip():
-            continue
-        item = json.loads(line)
-        text = item.get("text", "")
-        if text:
-            texts.append(text)
+    for name in paths:
+        path = Path(name)
+        if not path.is_file():
+            raise FileNotFoundError(f"Dataset file not found: {path}")
+        if path.suffix.lower() == ".jsonl":
+            for line_number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+                if not line.strip():
+                    continue
+                try:
+                    item = json.loads(line)
+                except json.JSONDecodeError as exc:
+                    raise ValueError(f"Invalid JSON in {path}:{line_number}: {exc}") from exc
+                text = item.get("text", "")
+                if text:
+                    texts.append(text)
+        else:
+            text = path.read_text(encoding="utf-8").strip()
+            if text:
+                texts.append(text)
     if not texts:
-        raise ValueError("Dataset is empty. Add JSONL rows with a 'text' field.")
-    return "\n".join(texts)
+        raise ValueError("Dataset is empty. Add JSONL rows with a 'text' field or a text/Markdown file.")
+    return "\n\n".join(texts)
+
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--data", default="ml/klewi-small/data/train.jsonl")
+    parser.add_argument(
+        "--data",
+        nargs="+",
+        default=["ml/klewi-small/data/train.jsonl", "ml/klewi-small/data/anti_slop.md"],
+        help="One or more datasets: JSONL files with a 'text' field or plain text/Markdown files.",
+    )
     parser.add_argument("--steps", type=int, default=500)
     parser.add_argument("--batch-size", type=int, default=8)
     parser.add_argument("--seq-len", type=int, default=128)
@@ -59,14 +78,23 @@ def main():
 
     out = Path(args.output)
     out.mkdir(parents=True, exist_ok=True)
-    save_file({k: v.detach().cpu().contiguous().clone() for k, v in model.state_dict().items()}, str(out / "klewi-small.safetensors"))
+    save_file(
+        {k: v.detach().cpu().contiguous().clone() for k, v in model.state_dict().items()},
+        str(out / "klewi-small.safetensors"),
+    )
     (out / "config.json").write_text(json.dumps({
         "model_type": "klewi-small-byte-gpt",
-        "vocab_size": 256, "width": 128, "layers": 4, "heads": 4,
-        "max_seq": args.seq_len, "training_steps": args.steps,
-        "tokenizer": "UTF-8 bytes"
+        "vocab_size": 256,
+        "width": 128,
+        "layers": 4,
+        "heads": 4,
+        "max_seq": args.seq_len,
+        "training_steps": args.steps,
+        "tokenizer": "UTF-8 bytes",
+        "training_data": args.data,
     }, indent=2), encoding="utf-8")
     print(f"Saved model to {out.resolve()}")
+
 
 if __name__ == "__main__":
     main()
