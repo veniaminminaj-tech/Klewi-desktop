@@ -6,13 +6,19 @@ on:
       steps:
         description: "Training steps"
         required: true
-        default: "500"
+        default: "2000"
         type: choice
         options:
-          - "200"
           - "500"
           - "1000"
           - "2000"
+          - "4000"
+  push:
+    branches:
+      - main
+    paths:
+      - "ml/klewi-small/**"
+      - ".github/workflows/train-klewi-medium.yml"
 
 permissions:
   contents: read
@@ -40,12 +46,19 @@ jobs:
       - name: Install dependencies
         run: python -m pip install -r ml/klewi-small/requirements.txt
 
+      - name: Check Python syntax
+        run: python -m compileall -q ml/klewi-small
+
       - name: Train Klewi Medium on CPU
         env:
           OMP_NUM_THREADS: "2"
           MKL_NUM_THREADS: "2"
         run: |
-          python ml/klewi-small/train.py --preset medium --steps "${{ inputs.steps }}" --batch-size 2
+          python ml/klewi-small/train.py --preset medium --steps "${{ inputs.steps || '2000' }}" --batch-size 2
+
+      - name: Smoke-test trained model
+        run: |
+          python ml/klewi-small/generate.py --model-dir output-medium --prompt "1+1" --new-bytes 32 --greedy
 
       - name: Upload trained model
         uses: actions/upload-artifact@v4
