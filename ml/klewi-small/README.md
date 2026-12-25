@@ -16,11 +16,30 @@ The included JSONL file is only a smoke-test dataset. It is far too small to pro
 
 ```powershell
 py -m venv .venv
-.venv\Scripts\Activate.ps1
+.venv\\Scripts\\Activate.ps1
 py -m pip install -r ml/klewi-small/requirements.txt
+py ml/klewi-small/internet.py search "Rust ownership"
+py ml/klewi-small/internet.py collect "Rust programming basics" --max-pages 3
 py ml/klewi-small/train.py --steps 500
 py ml/klewi-small/generate.py --prompt "Привіт, Klewi:"
 ```
+
+## Internet access (no API key)
+
+`internet.py` adds two tools:
+
+- `search "your question"` searches the public web using DuckDuckGo and prints page titles, links, and snippets.
+- `collect "topic" --max-pages 3` fetches a few public HTTPS pages and appends their text to `ml/klewi-small/data/web.jsonl`.
+
+The collector checks public IP addresses, respects each site's `robots.txt`, accepts HTML only, limits page size, and avoids following redirects. Review collected pages and their sources before training. Only collect material you are allowed to use; do not collect private/personal data or copyrighted books/articles wholesale.
+
+The web search is a separate retrieval utility, not a magical change to the model weights. The current tiny byte model does not yet have a full chat-agent interface that can reliably read search results and compose grounded answers. Training on collected text changes weights only after you run the trainer:
+
+```powershell
+py ml/klewi-small/train.py --data ml/klewi-small/data/web.jsonl --steps 500
+```
+
+For a combined dataset, merge reviewed rows into `train.jsonl` or create a combined JSONL file first. More steps do not replace high-quality, diverse data.
 
 ## Train on GitHub Actions
 
