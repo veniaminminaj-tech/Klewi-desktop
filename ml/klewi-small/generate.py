@@ -47,14 +47,14 @@ def main():
             for result in results:
                 print(f"- {result['title']}: {result['url']}")
             context = results[0]["snippet"]
-            prompt = "User: " + clip_utf8(args.prompt, 48) + "\\nContext: " + clip_utf8(context, 52)
+            prompt = "User: " + clip_utf8(args.prompt, 48) + "\nContext: " + clip_utf8(context, 52)
         else:
             print("No usable public web results found; generating without web context.")
 
     if not prompt.startswith("User:"):
         prompt = "User: " + prompt
-    if "\\nKlewi:" not in prompt:
-        prompt += "\\nKlewi:"
+    if "\nKlewi:" not in prompt:
+        prompt += "\nKlewi:"
 
     model_dir = Path(args.model_dir)
     cfg = json.loads((model_dir / "config.json").read_text(encoding="utf-8"))
