@@ -59,7 +59,7 @@ def main():
 
     out = Path(args.output)
     out.mkdir(parents=True, exist_ok=True)
-    save_file({k: v.detach().cpu().contiguous() for k, v in model.state_dict().items()}, str(out / "klewi-small.safetensors"))
+    save_file({k: v.detach().cpu().contiguous().clone() for k, v in model.state_dict().items()}, str(out / "klewi-small.safetensors"))
     (out / "config.json").write_text(json.dumps({
         "model_type": "klewi-small-byte-gpt",
         "vocab_size": 256, "width": 128, "layers": 4, "heads": 4,
