@@ -48,7 +48,7 @@ def main():
     parser.add_argument(
         "--data",
         nargs="+",
-        default=["ml/klewi-small/data/train.jsonl", "ml/klewi-small/data/anti_slop.md"],
+        default=["ml/klewi-small/data/train.jsonl", "ml/klewi-small/data/instruct_uk_en.jsonl", "ml/klewi-small/data/anti_slop.md"],
         help="One or more datasets: JSONL files with a 'text' field or plain text/Markdown files.",
     )
     parser.add_argument("--steps", type=int, default=500)
