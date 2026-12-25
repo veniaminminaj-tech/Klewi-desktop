@@ -17,7 +17,8 @@ on:
     branches:
       - main
     paths:
-      - "ml/klewi-small/**"
+      - "ml/klewi-small/data/rust_fundamentals.jsonl"
+      - "ml/klewi-rust/**"
       - ".github/workflows/train-klewi-medium.yml"
 
 permissions:
@@ -29,49 +30,51 @@ concurrency:
 
 jobs:
   train:
-    name: CPU Rust training
+    name: Native Rust CPU training
     runs-on: ubuntu-latest
     timeout-minutes: 180
+    env:
+      LIBTORCH_USE_PYTORCH: "1"
+      OMP_NUM_THREADS: "2"
+      MKL_NUM_THREADS: "2"
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Set up Python
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Set up Python runtime for LibTorch and compatibility smoke-test only
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-          cache: pip
-          cache-dependency-path: ml/klewi-small/requirements.txt
 
-      - name: Install dependencies
-        run: python -m pip install -r ml/klewi-small/requirements.txt
+      - name: Install CPU LibTorch and safetensors
+        run: python -m pip install --index-url https://download.pytorch.org/whl/cpu --extra-index-url https://pypi.org/simple torch==2.5.1 safetensors
 
-      - name: Check Python syntax and Rust dataset
+      - name: Check Rust code
         run: |
-          python -m compileall -q ml/klewi-small
-          python - <<'PY'
-          import json
-          from pathlib import Path
-          path = Path("ml/klewi-small/data/rust_fundamentals.jsonl")
-          rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
-          assert len(rows) >= 80, f"Expected at least 80 Rust examples, got {len(rows)}"
-          assert all(isinstance(row.get("text"), str) and "Rust" in row["text"] or isinstance(row.get("text"), str) for row in rows)
-          print(f"Validated {len(rows)} Rust training examples")
-          PY
+          cargo fmt --manifest-path ml/klewi-rust/Cargo.toml -- --check
+          cargo check --manifest-path ml/klewi-rust/Cargo.toml --release
 
-      - name: Train Klewi Medium on Rust
-        env:
-          OMP_NUM_THREADS: "2"
-          MKL_NUM_THREADS: "2"
+      - name: Train Klewi Medium using Rust
         run: |
-          python ml/klewi-small/train.py --preset medium --steps "${{ inputs.steps || '4000' }}" --batch-size 2 --data ml/klewi-small/data/rust_fundamentals.jsonl
+          export LD_LIBRARY_PATH="$(python -c 'import pathlib, torch; print(pathlib.Path(torch.__file__).parent / "lib")'):${LD_LIBRARY_PATH}"
+          cargo run --manifest-path ml/klewi-rust/Cargo.toml --release -- \
+            --preset medium \
+            --steps "${{ inputs.steps || '4000' }}" \
+            --batch-size 2 \
+            --lr 0.0003 \
+            --output output-medium \
+            --data ml/klewi-small/data/rust_fundamentals.jsonl
 
-      - name: Smoke-test Rust knowledge
+      - name: Smoke-test Rust-trained checkpoint with existing inference
         run: |
+          export LD_LIBRARY_PATH="$(python -c 'import pathlib, torch; print(pathlib.Path(torch.__file__).parent / "lib")'):${LD_LIBRARY_PATH}"
           python ml/klewi-small/generate.py --model-dir output-medium --prompt "Що таке ownership у Rust?" --new-bytes 96 --greedy
           python ml/klewi-small/generate.py --model-dir output-medium --prompt "Напиши функцію add у Rust." --new-bytes 128 --greedy
 
-      - name: Upload trained Rust model
+      - name: Upload Rust-trained model
         uses: actions/upload-artifact@v4
         with:
           name: klewi-medium-rust-model
