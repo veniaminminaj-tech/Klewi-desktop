@@ -28,18 +28,19 @@ def main():
             print("Web sources:")
             for result in results:
                 print(f"- {result['title']}: {result['url']}")
-            # The model has a 128-byte context window, so only a tiny extract fits.
             context = results[0]["snippet"]
             prompt = "Q: " + clip_utf8(args.prompt, 48) + " Context: " + clip_utf8(context, 52) + " A:"
         else:
             print("No usable public web results found; generating without web context.")
 
-    cfg = json.loads((Path(args.model_dir) / "config.json").read_text(encoding="utf-8"))
+    model_dir = Path(args.model_dir)
+    cfg = json.loads((model_dir / "config.json").read_text(encoding="utf-8"))
     model = KlewiSmall(
         vocab_size=cfg["vocab_size"], width=cfg["width"], layers=cfg["layers"],
         heads=cfg["heads"], max_seq=cfg["max_seq"]
     )
-    model.load_state_dict(load_file(str(Path(args.model_dir) / "klewi-small.safetensors")))
+    model_file = cfg.get("model_file", "klewi-small.safetensors")
+    model.load_state_dict(load_file(str(model_dir / model_file)))
     model.eval()
     ids = torch.tensor([list(prompt.encode("utf-8"))], dtype=torch.long)
     with torch.no_grad():
