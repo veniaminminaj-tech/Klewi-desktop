@@ -11,7 +11,7 @@ enum Preset { Small, Medium }
 #[derive(Parser)]
 #[command(name = "klewi-train", about = "Native Rust trainer for the Klewi byte-level Transformer")]
 struct Args {
-    #[arg(long, value_enum, default_value_t = Preset::Small)]
+    #[arg(long, value_enum, default_value = "small")]
     preset: Preset,
     #[arg(long, default_value_t = 500)]
     steps: usize,
@@ -122,7 +122,8 @@ impl Model {
             let v = qkv.get(2);
             let scores = (q.matmul(&k.transpose(-2, -1)) / (head_dim as f64).sqrt())
                 .masked_fill(&causal, f64::NEG_INFINITY)
-                .softmax(-1, Kind::Float);
+                .softmax(-1, Kind::Float)
+                .dropout(0.1, train);
             let attended = scores.matmul(&v).transpose(1, 2).contiguous()
                 .view([batch, seq, self.width])
                 .linear(&b.attn_w, Some(&b.attn_b)).dropout(0.1, train);
