@@ -1,0 +1,56 @@
+name: Train Klewi Medium (CPU)
+
+on:
+  workflow_dispatch:
+    inputs:
+      steps:
+        description: "Training steps"
+        required: true
+        default: "500"
+        type: choice
+        options:
+          - "200"
+          - "500"
+          - "1000"
+          - "2000"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: klewi-medium-training
+  cancel-in-progress: false
+
+jobs:
+  train:
+    name: CPU training
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: ml/klewi-small/requirements.txt
+
+      - name: Install dependencies
+        run: python -m pip install -r ml/klewi-small/requirements.txt
+
+      - name: Train Klewi Medium on CPU
+        env:
+          OMP_NUM_THREADS: "2"
+          MKL_NUM_THREADS: "2"
+        run: |
+          python ml/klewi-small/train.py --preset medium --steps "${{ inputs.steps }}" --batch-size 2
+
+      - name: Upload trained model
+        uses: actions/upload-artifact@v4
+        with:
+          name: klewi-medium-model
+          path: output-medium/
+          if-no-files-found: error
+          retention-days: 14
