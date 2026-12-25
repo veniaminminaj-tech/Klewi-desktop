@@ -39,3 +39,14 @@ One JSON object per line:
 ## Important
 
 This is a character/byte-level research prototype. It is not instruction-tuned, does not have reliable chat behavior, and will initially produce low-quality text. The tiny starter dataset exists only to test the training pipeline.
+
+## Instruction-following starter examples
+
+The starter JSONL also includes short Ukrainian/English dialogue examples that teach the model to:
+- answer ordinary coding, Linux, and project questions directly;
+- ask one concise clarification when essential details are missing;
+- avoid generic refusals, lectures, and unnecessary disclaimers for benign tasks;
+- be honest about uncertainty and never claim code was tested when it was not;
+- keep a brief boundary for requests involving credential theft, covert abuse, or real-world harm, and redirect to defensive or authorized alternatives.
+
+These examples do not make the model unrestricted or reliably instruction-following. This is still a tiny next-byte prediction model, not a chat-tuned assistant. Its behavior depends heavily on dataset size, quality, and evaluation. Add substantial, permissioned, diverse training data and run evaluations before treating it as useful.
