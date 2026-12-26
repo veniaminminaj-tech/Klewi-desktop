@@ -128,7 +128,7 @@ impl KlewiModel {
     }
 
     fn linear(x: &Tensor, weight: &Tensor, bias: &Tensor) -> Result<Tensor> {
-        x.matmul(&weight.transpose(0, 1)?)?.broadcast_add(bias)
+        Ok(x.matmul(&weight.transpose(0, 1)?)?.broadcast_add(bias)?)
     }
 
     fn forward_last_logits(&self, ids: &[u32]) -> Result<Vec<f32>> {
