@@ -13,8 +13,6 @@ Create `ml/klewi-api/models/` and place both files there:
 
 The config must be the JSON emitted by the existing Rust trainer. The loader expects the trainer's existing tensor names and shapes; it does not convert or rewrite the checkpoint.
 
-You can override paths with `KLEWI_MODEL_PATH` and `KLEWI_CONFIG_PATH`.
-
 ## Run locally
 
 From this directory:
