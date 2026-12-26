@@ -20,7 +20,7 @@ You can override paths with `KLEWI_MODEL_PATH` and `KLEWI_CONFIG_PATH`.
 From this directory:
 
 ```sh
-KLEWI_API_KEY="replace-with-a-long-random-secret" cargo run --release
+cargo run --release
 ```
 
 The service listens on `0.0.0.0:$PORT` (default 10000).
@@ -28,7 +28,7 @@ The service listens on `0.0.0.0:$PORT` (default 10000).
 ## Endpoints
 
 - `GET /health` — public health check.
-- `POST /chat` — requires the `x-api-key` header.
+- `POST /chat` — accepts JSON directly; no API key or custom environment variables are required.
 
 Example request:
 
@@ -50,12 +50,14 @@ Example response:
 
 The API keeps no conversation history on the server. The caller sends the relevant local history with each request.
 
+**Security note:** `/chat` is public without authentication. Anyone who knows the URL can send requests and use your Render service resources. Keep request sizes and context limited, and do not put private data in prompts.
+
 ## Render settings
 
 Set the service Root Directory to `ml/klewi-api`.
 
 - Build Command: `cargo build --release`
 - Start Command: `./target/release/klewi-api`
-- Environment: `KLEWI_API_KEY` (required, at least 24 characters)
+- No custom environment variables are needed. Render supplies `PORT` automatically.
 
-The model files must be made available at runtime at the paths above. Do not put API secrets in browser JavaScript or commit them to Git.
+The model files must be available at runtime at `models/klewi-medium.safetensors` and `models/config.json`.
