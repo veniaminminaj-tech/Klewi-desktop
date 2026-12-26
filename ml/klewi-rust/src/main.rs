@@ -109,7 +109,7 @@ impl Model {
         let positions = Tensor::arange(seq, (Kind::Int64, device)).unsqueeze(0).expand([batch, seq], true);
         let mut x = self.token_w.index_select(0, &ids.view([-1])).view([batch, seq, self.width])
             * (self.width as f64).sqrt()
-            + self.position_w.index_select(0, &positions.view([-1])).view([batch, seq, self.width]);
+            + self.position_w.index_select(0, &positions.reshape([-1])).view([batch, seq, self.width]);
         let head_dim = self.width / self.heads;
         let causal = Tensor::ones([seq, seq], (Kind::Bool, device)).triu(1);
         for b in &self.blocks {
