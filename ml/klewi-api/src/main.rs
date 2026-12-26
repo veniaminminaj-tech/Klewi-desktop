@@ -1,7 +1,7 @@
 use anyhow::{bail, Context, Result};
 use axum::{
     extract::State,
-    http::{HeaderMap, StatusCode},
+    http::StatusCode,
     routing::{get, post},
     Json, Router,
 };
@@ -220,7 +220,6 @@ impl KlewiModel {
 #[derive(Clone)]
 struct AppState {
     model: Arc<KlewiModel>,
-    api_key: Arc<String>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -247,13 +246,8 @@ async fn health() -> Json<serde_json::Value> {
 
 async fn chat(
     State(state): State<AppState>,
-    headers: HeaderMap,
     Json(body): Json<ChatRequest>,
 ) -> Result<Json<ChatResponse>, (StatusCode, String)> {
-    let supplied = headers.get("x-api-key").and_then(|v| v.to_str().ok()).unwrap_or("");
-    if supplied != state.api_key.as_str() {
-        return Err((StatusCode::UNAUTHORIZED, "invalid API key".into()));
-    }
     if body.message.trim().is_empty() {
         return Err((StatusCode::BAD_REQUEST, "message cannot be empty".into()));
     }
@@ -295,18 +289,11 @@ async fn main() -> Result<()> {
         .with_env_filter(env::var("RUST_LOG").unwrap_or_else(|_| "info".into()))
         .init();
 
-    let model_path = env::var("KLEWI_MODEL_PATH")
-        .unwrap_or_else(|_| "models/klewi-medium.safetensors".into());
-    let config_path = env::var("KLEWI_CONFIG_PATH")
-        .unwrap_or_else(|_| "models/config.json".into());
-    let api_key = env::var("KLEWI_API_KEY")
-        .context("KLEWI_API_KEY must be set in the Render environment")?;
-    if api_key.len() < 24 {
-        bail!("KLEWI_API_KEY must be at least 24 characters");
-    }
+    let model_path = Path::new("models/klewi-medium.safetensors");
+    let config_path = Path::new("models/config.json");
 
-    tracing::info!("Loading model weights from {model_path}");
-    let model = KlewiModel::load(Path::new(&model_path), Path::new(&config_path))?;
+    tracing::info!("Loading model weights from {}", model_path.display());
+    let model = KlewiModel::load(model_path, config_path)?;
     tracing::info!(
         "Klewi model loaded: width={}, layers={}, heads={}, context={}",
         model.width, model.blocks.len(), model.heads, model.max_seq
@@ -314,7 +301,6 @@ async fn main() -> Result<()> {
 
     let state = AppState {
         model: Arc::new(model),
-        api_key: Arc::new(api_key),
     };
     let app = Router::new()
         .route("/health", get(health))
