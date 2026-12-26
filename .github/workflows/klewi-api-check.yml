@@ -1,0 +1,23 @@
+name: Klewi API Check
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "ml/klewi-api/**"
+      - ".github/workflows/klewi-api-check.yml"
+  pull_request:
+    paths:
+      - "ml/klewi-api/**"
+      - ".github/workflows/klewi-api-check.yml"
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Check API
+        run: cargo check --manifest-path ml/klewi-api/Cargo.toml
