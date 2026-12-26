@@ -1,0 +1,61 @@
+name: Train Klewi Medium (Rust)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/klewi-rust-train.yml"
+      - "ml/klewi-rust/**"
+      - "ml/klewi-small/data/**"
+
+permissions:
+  contents: read
+
+jobs:
+  train:
+    name: Native Rust CPU training
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      LIBTORCH_USE_PYTORCH: "1"
+      OMP_NUM_THREADS: "2"
+      MKL_NUM_THREADS: "2"
+      CARGO_INCREMENTAL: "0"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install CPU PyTorch for LibTorch
+        run: python -m pip install --index-url https://download.pytorch.org/whl/cpu --extra-index-url https://pypi.org/simple torch==2.5.1 safetensors
+
+      - name: Check Rust trainer
+        run: |
+          cargo fmt --manifest-path ml/klewi-rust/Cargo.toml
+          cargo check --manifest-path ml/klewi-rust/Cargo.toml --release
+
+      - name: Train Klewi Medium
+        run: |
+          export LD_LIBRARY_PATH="$(python -c 'import pathlib, torch; print(pathlib.Path(torch.__file__).parent / "lib")'):${LD_LIBRARY_PATH}"
+          cargo run --manifest-path ml/klewi-rust/Cargo.toml --release -- \
+            --preset medium \
+            --steps 4000 \
+            --batch-size 2 \
+            --lr 0.0002 \
+            --output output-medium \
+            --data ml/klewi-small/data/train.jsonl \
+                  ml/klewi-small/data/anti_slop.md \
+                  ml/klewi-small/data/rust_fundamentals.jsonl
+
+      - name: Upload trained model
+        uses: actions/upload-artifact@v4
+        with:
+          name: klewi-medium-rust-model
+          path: output-medium/
+          if-no-files-found: error
+          retention-days: 30
