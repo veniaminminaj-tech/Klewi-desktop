@@ -285,9 +285,7 @@ async fn chat(
 
 #[tokio::main]
 async fn main() -> Result<()> {
-    tracing_subscriber::fmt()
-        .with_env_filter(env::var("RUST_LOG").unwrap_or_else(|_| "info".into()))
-        .init();
+    tracing_subscriber::fmt().init();
 
     let model_path = Path::new("models/klewi-medium.safetensors");
     let config_path = Path::new("models/config.json");
